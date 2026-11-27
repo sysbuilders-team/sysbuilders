@@ -9,9 +9,9 @@ namespace UI
     [RequireComponent(typeof(Image))]
     public class AssociationLineUI : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
     {
-        [SerializeField] private float _thickness = 3f;
-        [SerializeField] private Color _lineColor = new Color(0.2f, 0.2f, 0.2f, 1f);
-        [SerializeField] private Color _hoverColor = new Color(0.8f, 0.8f, 0.8f, 1f);
+        [SerializeField] private float _thickness = 2f;
+        [SerializeField] private Color _lineColor = new Color(0.35f, 0.50f, 0.75f, 0.80f);
+        [SerializeField] private Color _hoverColor = new Color(0.87f, 0.25f, 0.25f, 0.90f);
 
         private RectTransform _rectTransform;
         private Image _image;

@@ -306,7 +306,7 @@ namespace UI
         {
             if (_createClassButtonText != null)
             {
-                _createClassButtonText.text = $"Criar Classe (Turno: {ClassesCreatedThisTurn}/{MaxClassesPerTurn} | Total: {TotalClassesCreated}/{MaxClassesPerMatch})";
+                _createClassButtonText.text = $"Criar classe ({ClassesCreatedThisTurn}/{MaxClassesPerTurn} · {TotalClassesCreated}/{MaxClassesPerMatch})";
             }
 
             if (_createClassButton != null)

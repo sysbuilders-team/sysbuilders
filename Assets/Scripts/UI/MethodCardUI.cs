@@ -42,22 +42,23 @@ namespace UI
             cardGo.transform.SetParent(parent, false);
 
             var rt = cardGo.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(220f, 36f);
+            rt.sizeDelta = new Vector2(220f, 32f);
 
             var layout = cardGo.GetComponent<LayoutElement>();
-            layout.minHeight = 36f;
-            layout.preferredHeight = 36f;
+            layout.minHeight = 32f;
+            layout.preferredHeight = 32f;
             layout.preferredWidth = 220f;
             layout.flexibleWidth = 1f;
 
             var image = cardGo.GetComponent<Image>();
-            image.color = new Color(0.92f, 0.94f, 0.98f, 1f);
+            image.color = new Color(0.96f, 0.97f, 1f, 1f);
 
             var btn = cardGo.GetComponent<Button>();
             var colors = btn.colors;
-            colors.normalColor = new Color(0.92f, 0.94f, 0.98f, 1f);
-            colors.highlightedColor = new Color(0.82f, 0.88f, 1f, 1f);
-            colors.pressedColor = new Color(0.72f, 0.80f, 0.95f, 1f);
+            colors.normalColor = new Color(0.96f, 0.97f, 1f, 1f);
+            colors.highlightedColor = new Color(0.86f, 0.91f, 1f, 1f);
+            colors.pressedColor = new Color(0.76f, 0.84f, 0.98f, 1f);
+            colors.disabledColor = new Color(0.85f, 0.85f, 0.90f, 0.6f);
             btn.colors = colors;
 
             var textGo = new GameObject("Text_MethodName", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -71,8 +72,8 @@ namespace UI
 
             var tmp = textGo.GetComponent<TextMeshProUGUI>();
             tmp.text = method != null ? $"+ {method.Name}()" : string.Empty;
-            tmp.fontSize = 14;
-            tmp.color = new Color(0.12f, 0.12f, 0.18f, 1f);
+            tmp.fontSize = 13;
+            tmp.color = new Color(0.14f, 0.18f, 0.28f, 1f);
             tmp.alignment = TextAlignmentOptions.MidlineLeft;
 
             return cardGo;

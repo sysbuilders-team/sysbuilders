@@ -114,7 +114,8 @@ namespace UI
 
             if (requirement != null && !string.IsNullOrWhiteSpace(requirement.Description))
             {
-                _requirementText.text = $"<b>Requisito:</b> {requirement.Description}";
+                // O rótulo "REQUISITO ATUAL" já vive na toolbox; evitamos duplicá-lo aqui.
+                _requirementText.text = requirement.Description;
             }
             else
             {

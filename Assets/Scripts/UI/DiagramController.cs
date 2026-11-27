@@ -197,7 +197,9 @@ namespace UI
             if (graphic == null)
             {
                 var image = _diagramContent.gameObject.AddComponent<UnityEngine.UI.Image>();
-                image.color = new Color(0.96f, 0.90f, 0.60f, 1f);
+                // Nearly transparent: it exists only to receive pan/click events,
+                // so the subtle grid behind it stays visible.
+                image.color = new Color(1f, 1f, 1f, 0.01f);
                 image.raycastTarget = true;
             }
             else
