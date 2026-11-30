@@ -63,11 +63,23 @@ namespace Network
 				_discovery.OnDiagnostic -= HandleDiscoveryDiagnostic;
 				_subscribed = false;
 			}
+
+			// O serviço de descoberta vive no NetworkManager (persistente entre cenas).
+			// Sem isso, o anúncio/busca da sala anterior continua ativo ao voltar ao menu.
+			if (_discovery != null)
+			{
+				_discovery.StopAdvertising();
+				_discovery.StopBrowsing();
+			}
 		}
 
 		public void Host(string theme, string playerName)
 		{
 			if (NetworkManager.singleton == null) return;
+
+			// Cada sala precisa de uma identidade nova. Reutilizar o id faz o cliente
+			// descartar o anúncio: ele já recebeu o goodbye da sala anterior com esse id.
+			_sessionId = Guid.NewGuid().ToString("N");
 
 			var room = NetworkManager.singleton as GameRoomManager;
 			if (room != null) room.SetChosenTheme(theme);
