@@ -9,7 +9,8 @@ namespace UI
 {
     public enum NodeSelectionState { None, Selected, AssociationOrigin }
 
-    public class ClassNodeUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler, IDropHandler
+    public class ClassNodeUI : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler,
+        IPointerDownHandler, IPointerClickHandler, IDropHandler
     {
         [Header("UI References")]
         [SerializeField] private TMP_Text _classNameText;
@@ -21,10 +22,11 @@ namespace UI
 
         [Header("Colors / Visuals")]
         [SerializeField] private Color _normalColor = Color.white;
-        [SerializeField] private Color _lockedColor = new Color(0.85f, 0.85f, 0.85f, 1f);
-        [SerializeField] private Color _selectedColor = new Color(0.6f, 0.8f, 1f, 1f);
-        [SerializeField] private Color _selectedOutlineColor = new Color(0.1f, 0.5f, 1f, 1f);
-        [SerializeField] private Color _associationOriginColor = new Color(1f, 0.85f, 0.2f, 1f); // gold
+        [SerializeField] private Color _lockedColor = new Color(0.90f, 0.91f, 0.93f, 1f);
+        [SerializeField] private Color _selectedColor = new Color(0.87f, 0.93f, 0.99f, 1f);
+        [SerializeField] private Color _borderColor = new Color(0.76f, 0.81f, 0.87f, 1f);
+        [SerializeField] private Color _selectedOutlineColor = new Color(0.24f, 0.52f, 0.88f, 1f);
+        [SerializeField] private Color _associationOriginColor = new Color(1f, 0.90f, 0.50f, 1f); // amber
 
         [Header("Delete UI")]
         [SerializeField] private Button _deleteButton;
@@ -32,7 +34,12 @@ namespace UI
         private RectTransform _rectTransform;
         private Canvas _canvas;
         private Outline _outline;
+        private TMP_FontAsset _font;
         private NodeSelectionState _selectionState;
+        private bool _isEditingName;
+        private Func<bool> _canModifyProvider;
+        public void SetCanModifyProvider(Func<bool> provider) => _canModifyProvider = provider;
+        private bool CanInteract() => _canModifyProvider == null || _canModifyProvider();
 
         public ClassNode Node { get; private set; }
         public RectTransform RectTransform => _rectTransform != null ? _rectTransform : (_rectTransform = GetComponent<RectTransform>());
@@ -43,7 +50,7 @@ namespace UI
         public event Action<ClassNodeUI, MethodData> OnMethodDropped;
         public event Action<ClassNodeUI> OnDeleteRequested;
 
-        public bool CanRename => Node != null && !Node.IsLocked;
+        public bool CanRename => Node != null && !Node.IsLocked && CanInteract();
         public NodeSelectionState SelectionState => _selectionState;
 
         private void Awake()
@@ -51,11 +58,18 @@ namespace UI
             _rectTransform = GetComponent<RectTransform>();
             _canvas = GetComponentInParent<Canvas>();
 
+            if (_headerDragArea == null)
+            {
+                var headerObj = transform.Find("Header_DragArea");
+                if (headerObj != null) _headerDragArea = headerObj as RectTransform;
+            }
+
             if (_classNameText == null)
             {
                 var textObj = transform.Find("Header_DragArea/Text_ClassName");
                 if (textObj != null) _classNameText = textObj.GetComponent<TMP_Text>();
             }
+            _font = _classNameText != null ? _classNameText.font : null;
 
             if (_classNameInput == null)
             {
@@ -89,9 +103,11 @@ namespace UI
             _outline = GetComponent<Outline>() ?? gameObject.AddComponent<Outline>();
             if (_outline != null)
             {
-                _outline.effectColor = _selectedOutlineColor;
-                _outline.effectDistance = new Vector2(3.5f, -3.5f);
-                _outline.enabled = false;
+                // Borda discreta sempre visível: sem ela a classe branca se confunde
+                // com o fundo claro do diagrama.
+                _outline.effectColor = _borderColor;
+                _outline.effectDistance = new Vector2(1.5f, -1.5f);
+                _outline.enabled = true;
             }
 
             if (_deleteButton == null)
@@ -127,8 +143,8 @@ namespace UI
             rect.anchorMin = new Vector2(1f, 1f);
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(-4f, -4f);
-            rect.sizeDelta = new Vector2(20f, 20f);
+            rect.anchoredPosition = new Vector2(-6f, -6f);
+            rect.sizeDelta = new Vector2(18f, 18f);
             rect.SetAsLastSibling();
 
             // O nó usa VerticalLayoutGroup; ignoreLayout mantém o "X" sobreposto
@@ -137,11 +153,16 @@ namespace UI
             layoutElement.ignoreLayout = true;
 
             var image = buttonGo.GetComponent<Image>();
-            image.color = new Color(0.83f, 0.20f, 0.20f, 1f);
+            image.color = new Color(0.87f, 0.25f, 0.25f, 0.9f);
             image.raycastTarget = true;
 
             var button = buttonGo.GetComponent<Button>();
             button.targetGraphic = image;
+            var colors = button.colors;
+            colors.normalColor = new Color(0.87f, 0.25f, 0.25f, 0.9f);
+            colors.highlightedColor = new Color(0.95f, 0.33f, 0.33f, 1f);
+            colors.pressedColor = new Color(0.70f, 0.15f, 0.15f, 1f);
+            button.colors = colors;
 
             var labelGo = new GameObject(
                 "Label",
@@ -162,7 +183,7 @@ namespace UI
                 label.font = TMP_Settings.defaultFontAsset;
             }
             label.text = "×";
-            label.fontSize = 16f;
+            label.fontSize = 13f;
             label.fontStyle = FontStyles.Bold;
             label.color = Color.white;
             label.alignment = TextAlignmentOptions.Center;
@@ -201,8 +222,9 @@ namespace UI
 
             if (_classNameInput != null)
             {
-                _classNameInput.text = Node.Name;
-                _classNameInput.interactable = !Node.IsLocked;
+                // Não sobrescreve o que o jogador está digitando.
+                if (!_isEditingName) _classNameInput.text = Node.Name;
+                _classNameInput.interactable = !Node.IsLocked && CanInteract();
             }
 
             UpdateLockVisuals();
@@ -246,8 +268,10 @@ namespace UI
 
             if (_outline != null)
             {
-                _outline.enabled = _selectionState == NodeSelectionState.Selected;
-                _outline.effectColor = _selectedOutlineColor;
+                bool isSelected = _selectionState == NodeSelectionState.Selected;
+                _outline.enabled = true;
+                _outline.effectColor = isSelected ? _selectedOutlineColor : _borderColor;
+                _outline.effectDistance = isSelected ? new Vector2(2.5f, -2.5f) : new Vector2(1.5f, -1.5f);
             }
         }
 
@@ -255,37 +279,103 @@ namespace UI
         {
             if (_methodsContainer == null || Node == null) return;
 
+            // Desativa antes de destruir: Destroy é assíncrono em Play Mode e os
+            // filhos antigos não podem conviver com os novos por um frame.
             for (int i = _methodsContainer.childCount - 1; i >= 0; i--)
             {
-                var child = _methodsContainer.GetChild(i);
-                DestroyImmediate(child.gameObject);
+                var child = _methodsContainer.GetChild(i).gameObject;
+                child.SetActive(false);
+                if (Application.isPlaying) Destroy(child);
+                else DestroyImmediate(child);
+            }
+
+            const float rowHeight = 24f;
+            const float rowSpacing = 3f;
+            const float containerPadding = 10f;
+
+            // O nó raiz usa ContentSizeFitter, então o container precisa de uma
+            // altura preferida que acompanhe a quantidade de métodos.
+            var containerLayout = _methodsContainer.GetComponent<LayoutElement>();
+            if (containerLayout != null)
+            {
+                containerLayout.preferredHeight = Mathf.Max(
+                    60f,
+                    containerPadding + Node.Methods.Count * (rowHeight + rowSpacing));
             }
 
             foreach (var method in Node.Methods)
             {
-                var methodGo = new GameObject($"Method_{method.Name}", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI), typeof(Button));
+                if (method == null) continue;
+
+                // Image e TextMeshProUGUI não podem viver no mesmo GameObject
+                // (ambos derivam de Graphic, que é DisallowMultipleComponent).
+                // O texto fica num filho; o Image do pai recebe os cliques.
+                var methodGo = new GameObject(
+                    $"Method_{method.Name}",
+                    typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button), typeof(LayoutElement));
                 methodGo.transform.SetParent(_methodsContainer, false);
-                var text = methodGo.GetComponent<TextMeshProUGUI>();
-                text.text = $"+ {method.Name}()";
-                text.fontSize = 14;
-                text.color = Node.IsLocked ? Color.gray : Color.black;
+
+                var layout = methodGo.GetComponent<LayoutElement>();
+                layout.minHeight = rowHeight;
+                layout.preferredHeight = rowHeight;
+
+                var bg = methodGo.GetComponent<Image>();
+                bg.color = new Color(1f, 1f, 1f, 0.01f);
+                bg.raycastTarget = true;
 
                 var btn = methodGo.GetComponent<Button>();
-                btn.interactable = !Node.IsLocked;
+                var btnColors = btn.colors;
+                btnColors.normalColor = new Color(1f, 1f, 1f, 0.01f);
+                btnColors.highlightedColor = new Color(0.86f, 0.93f, 1f, 0.75f);
+                btnColors.pressedColor = new Color(0.74f, 0.86f, 1f, 0.85f);
+                btnColors.disabledColor = new Color(1f, 1f, 1f, 0.01f);
+                btn.colors = btnColors;
+                btn.targetGraphic = bg;
+                btn.interactable = !Node.IsLocked && CanInteract();
+
+                var labelGo = new GameObject(
+                    "Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+                labelGo.transform.SetParent(methodGo.transform, false);
+                var labelRect = labelGo.GetComponent<RectTransform>();
+                labelRect.anchorMin = Vector2.zero;
+                labelRect.anchorMax = Vector2.one;
+                labelRect.offsetMin = new Vector2(8f, 0f);
+                labelRect.offsetMax = new Vector2(-4f, 0f);
+
+                var text = labelGo.GetComponent<TextMeshProUGUI>();
+                if (_font != null) text.font = _font;
+                text.text = $"+ {method.Name}()";
+                text.fontSize = 12f;
+                text.color = Node.IsLocked
+                    ? new Color(0.55f, 0.55f, 0.60f, 1f)
+                    : new Color(0.18f, 0.22f, 0.32f, 1f);
+                text.alignment = TextAlignmentOptions.MidlineLeft;
+                text.enableWordWrapping = false;
+                text.overflowMode = TextOverflowModes.Ellipsis;
+                text.raycastTarget = false;
+
                 var capturedMethod = method;
                 btn.onClick.AddListener(() =>
                 {
-                    if (Node != null && !Node.IsLocked)
+                    if (Node == null || Node.IsLocked || !CanInteract()) return;
+
+                    // O Button intercepta o clique antes do IPointerClickHandler do
+                    // nó, então ele mesmo seleciona a classe quando necessário.
+                    // Remover método exige que a classe já esteja selecionada.
+                    if (_selectionState != NodeSelectionState.Selected)
                     {
-                        OnRemoveMethodRequested?.Invoke(this, capturedMethod);
+                        OnNodeClicked?.Invoke(this);
+                        return;
                     }
+
+                    OnRemoveMethodRequested?.Invoke(this, capturedMethod);
                 });
             }
         }
 
         private void HandleDeleteClicked()
         {
-            if (Node != null && !Node.IsLocked)
+            if (Node != null && !Node.IsLocked && CanInteract())
             {
                 OnDeleteRequested?.Invoke(this);
             }
@@ -293,25 +383,30 @@ namespace UI
 
         public void BeginEditName()
         {
-            if (!CanRename) return;
+            if (!CanRename || _classNameInput == null) return;
 
-            if (_classNameInput != null)
+            _isEditingName = true;
+            _classNameInput.gameObject.SetActive(true);
+            _classNameInput.text = Node.Name;
+            _classNameInput.interactable = true;
+
+            if (_classNameText != null)
             {
-                _classNameInput.gameObject.SetActive(true);
-                _classNameInput.text = Node.Name;
-
-                if (_classNameText != null)
-                {
-                    _classNameText.gameObject.SetActive(false);
-                }
-
-                _classNameInput.Select();
-                _classNameInput.ActivateInputField();
+                _classNameText.gameObject.SetActive(false);
             }
+
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(_classNameInput.gameObject);
+            }
+            _classNameInput.Select();
+            _classNameInput.ActivateInputField();
         }
 
         public void EndEditName()
         {
+            _isEditingName = false;
+
             if (_classNameInput != null && _classNameText != null)
             {
                 _classNameInput.gameObject.SetActive(false);
@@ -334,9 +429,65 @@ namespace UI
             EndEditName();
         }
 
+        /// <summary>
+        /// Converte a posição do clique para o espaço de um RectTransform.
+        /// Usamos geometria em vez de pointerPress: o nó pode ser o alvo do clique
+        /// mesmo quando o EventSystem não encontra outro IPointerDownHandler.
+        /// </summary>
+        private bool IsPointInside(RectTransform rect, PointerEventData eventData)
+        {
+            if (rect == null || eventData == null) return false;
+
+            var canvas = _canvas != null ? _canvas : GetComponentInParent<Canvas>();
+            Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+                ? (eventData.pressEventCamera ?? canvas.worldCamera)
+                : null;
+
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, eventData.position, cam, out var local))
+                return false;
+
+            var bounds = rect.rect;
+            return local.x >= bounds.xMin && local.x <= bounds.xMax &&
+                   local.y >= bounds.yMin && local.y <= bounds.yMax;
+        }
+
+        private bool IsClickOnHeader(PointerEventData eventData)
+        {
+            if (eventData == null) return false;
+            if (IsPointInside(_headerDragArea, eventData)) return true;
+
+            var pressed = eventData.pointerPress != null ? eventData.pointerPress : eventData.rawPointerPress;
+            return pressed != null && _headerDragArea != null &&
+                   (pressed.transform == _headerDragArea || pressed.transform.IsChildOf(_headerDragArea));
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            // Garante que este nó seja o pointerPress do EventSystem, para que
+            // OnPointerClick seja chamado quando o jogador clicar no cabeçalho.
+        }
+
+        private bool IsClickOnMethodRow(PointerEventData eventData)
+        {
+            var pressed = eventData.pointerPress != null ? eventData.pointerPress : eventData.rawPointerPress;
+            return _methodsContainer != null && pressed != null && pressed.transform.IsChildOf(_methodsContainer);
+        }
+
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (eventData != null && eventData.clickCount == 2 && CanRename && _selectionState != NodeSelectionState.AssociationOrigin)
+            if (eventData != null && IsClickOnMethodRow(eventData))
+            {
+                // Quando a classe ainda não está selecionada, o clique no método
+                // apenas a seleciona (o botão da linha não remove nada nesse caso).
+                // Já selecionada, o botão remove o método e evitamos o toggle.
+                if (_selectionState != NodeSelectionState.Selected && CanInteract())
+                    OnNodeClicked?.Invoke(this);
+                return;
+            }
+
+            if (eventData != null && CanRename &&
+                _selectionState != NodeSelectionState.AssociationOrigin &&
+                IsClickOnHeader(eventData) && eventData.clickCount >= 2)
             {
                 BeginEditName();
                 return;
@@ -347,11 +498,13 @@ namespace UI
 
         public void OnBeginDrag(PointerEventData eventData)
         {
+            if(Node == null) return;
             transform.SetAsLastSibling();
         }
 
         public void OnDrag(PointerEventData eventData)
         {
+            if(Node == null) return;
             if (_canvas == null) _canvas = GetComponentInParent<Canvas>();
             float scaleFactor = _canvas != null ? _canvas.scaleFactor : 1f;
             RectTransform.anchoredPosition += eventData.delta / scaleFactor;
