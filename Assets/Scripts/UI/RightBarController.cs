@@ -19,6 +19,11 @@ namespace UI
         [SerializeField] private Button _refactorClassButton;
         [SerializeField] private TMP_Text _refactorButtonText;
 
+        [Header("Classe Selecionada")]
+        [SerializeField] private GameObject _selectedClassPanel;
+        [SerializeField] private TMP_Text _selectedClassNameText;
+        [SerializeField] private TMP_Text _selectedClassDetailsText;
+
         [Header("Finalizar Turno")]
         [SerializeField] private Button _endTurnButton;
         [SerializeField] private TMP_Text _endTurnButtonText;
@@ -75,6 +80,7 @@ namespace UI
             if (_turnContext != null)
             {
                 _turnContext.OnPhaseChange += HandlePhaseChange;
+                _turnContext.OnReadyPlayersChanged += HandleReadyPlayersChanged;
             }
 
             UpdateAllDisplays();
@@ -110,6 +116,7 @@ namespace UI
             if (_turnContext != null)
             {
                 _turnContext.OnPhaseChange -= HandlePhaseChange;
+                _turnContext.OnReadyPlayersChanged -= HandleReadyPlayersChanged;
             }
 
             if (_diagramActions != null)
@@ -168,16 +175,24 @@ namespace UI
 
             UpdateEndTurnButtonState(newPhase);
             UpdateRefactorDisplay(_refactorContext != null ? _refactorContext.RefactorPoints : 0);
+            UpdateSelectedClassDisplay();
         }
 
         private void HandleClassSelectionChanged(ClassNode selectedNode)
         {
             UpdateRefactorDisplay(_refactorContext != null ? _refactorContext.RefactorPoints : 0);
+            UpdateSelectedClassDisplay();
+        }
+
+        private void HandleReadyPlayersChanged(int readyCount, int requiredPlayers)
+        {
+            UpdateEndTurnButtonState(_turnContext != null ? _turnContext.CurrentPhase : TurnPhase.Build);
         }
 
         private void HandleDiagramChanged()
         {
             UpdateEndTurnButtonState(_turnContext != null ? _turnContext.CurrentPhase : TurnPhase.Build);
+            UpdateSelectedClassDisplay();
         }
 
         private void HandleRequirementChanged(Requirement newRequirement)
@@ -222,7 +237,10 @@ namespace UI
 
             if (_endTurnButtonText != null)
             {
-                _endTurnButtonText.text = "Aguardando adversário...";
+                int ready = _turnContext != null ? _turnContext.ReadyPlayersCount : 0;
+                int total = _turnContext != null ? _turnContext.RequiredPlayers : 1;
+                string countSuffix = total > 1 ? $" ({ready}/{total})" : string.Empty;
+                _endTurnButtonText.text = $"Aguardando adversário...{countSuffix}";
             }
         }
 
@@ -230,7 +248,33 @@ namespace UI
         {
             UpdateScoreDisplay();
             UpdateRefactorDisplay(_refactorContext != null ? _refactorContext.RefactorPoints : 0);
+            UpdateSelectedClassDisplay();
             UpdateEndTurnButtonState(_turnContext != null ? _turnContext.CurrentPhase : TurnPhase.Build);
+        }
+
+        private void UpdateSelectedClassDisplay()
+        {
+            var selected = _diagramActions?.SelectedClass;
+
+            if (_selectedClassPanel != null)
+            {
+                _selectedClassPanel.SetActive(selected != null);
+            }
+
+            if (selected == null) return;
+
+            if (_selectedClassNameText != null)
+            {
+                _selectedClassNameText.text = selected.Name;
+            }
+
+            if (_selectedClassDetailsText != null)
+            {
+                string lockStatus = selected.IsLocked
+                    ? "Bloqueada — refatore para editar"
+                    : "Editável neste turno";
+                _selectedClassDetailsText.text = $"{selected.Methods.Count} método(s)\n{lockStatus}";
+            }
         }
 
         private void UpdateScoreDisplay()
@@ -261,7 +305,7 @@ namespace UI
 
             if (_refactorPointsText != null)
             {
-                _refactorPointsText.text = $"Pontos de Refatoração: {currentPoints} (Custo: {cost})";
+                _refactorPointsText.text = $"Refatoração: {currentPoints} pts · custo {cost}";
             }
 
             if (_refactorClassButton != null)
@@ -275,6 +319,10 @@ namespace UI
         {
             if (_endTurnButton == null) return;
 
+            int ready = _turnContext != null ? _turnContext.ReadyPlayersCount : 0;
+            int total = _turnContext != null ? _turnContext.RequiredPlayers : 1;
+            string countSuffix = total > 1 ? $" ({ready}/{total})" : string.Empty;
+
             if (phase == TurnPhase.Build && _hasEndedTurn)
             {
                 SetEndTurnWaitingState();
@@ -285,7 +333,9 @@ namespace UI
                 _endTurnButton.interactable = canEnd;
                 if (_endTurnButtonText != null)
                 {
-                    _endTurnButtonText.text = canEnd ? "Finalizar Turno" : "Distribua os Métodos";
+                    _endTurnButtonText.text = canEnd
+                        ? $"Finalizar Turno{countSuffix}"
+                        : $"Distribua os Métodos";
                 }
             }
             else

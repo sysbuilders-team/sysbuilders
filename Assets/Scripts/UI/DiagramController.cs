@@ -197,7 +197,9 @@ namespace UI
             if (graphic == null)
             {
                 var image = _diagramContent.gameObject.AddComponent<UnityEngine.UI.Image>();
-                image.color = new Color(0.96f, 0.90f, 0.60f, 1f);
+                // Nearly transparent: it exists only to receive pan/click events,
+                // so the subtle grid behind it stays visible.
+                image.color = new Color(1f, 1f, 1f, 0.01f);
                 image.raycastTarget = true;
             }
             else
@@ -343,6 +345,7 @@ namespace UI
             }
 
             var nodeUI = nodeGo.GetComponent<ClassNodeUI>() ?? nodeGo.AddComponent<ClassNodeUI>();
+
             nodeUI.RectTransform.anchorMin = new Vector2(0f, 1f);
             nodeUI.RectTransform.anchorMax = new Vector2(0f, 1f);
             nodeUI.RectTransform.pivot = new Vector2(0.5f, 0.5f);
@@ -368,6 +371,8 @@ namespace UI
             nodeUI.OnMethodDropped += HandleMethodDropped;
             nodeUI.OnRemoveMethodRequested += HandleRemoveMethodRequested;
             nodeUI.OnDeleteRequested += HandleDeleteRequested;
+            nodeUI.SetCanModifyProvider(() => _diagramActions != null && _diagramActions.CanModifyDiagram);
+
             return nodeUI;
         }
 

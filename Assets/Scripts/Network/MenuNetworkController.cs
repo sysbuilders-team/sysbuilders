@@ -63,16 +63,35 @@ namespace Network
 				_discovery.OnDiagnostic -= HandleDiscoveryDiagnostic;
 				_subscribed = false;
 			}
+
+			// O serviço de descoberta vive no NetworkManager (persistente entre cenas).
+			// Sem isso, o anúncio/busca da sala anterior continua ativo ao voltar ao menu.
+			if (_discovery != null)
+			{
+				_discovery.StopAdvertising();
+				_discovery.StopBrowsing();
+			}
 		}
 
 		public void Host(string theme, string playerName)
 		{
 			if (NetworkManager.singleton == null) return;
 
+			// Cada sala precisa de uma identidade nova. Reutilizar o id faz o cliente
+			// descartar o anúncio: ele já recebeu o goodbye da sala anterior com esse id.
+			_sessionId = Guid.NewGuid().ToString("N");
+
 			var room = NetworkManager.singleton as GameRoomManager;
 			if (room != null) room.SetChosenTheme(theme);
 
 			NetworkManager.singleton.StartHost();
+
+			if (!NetworkServer.active)
+			{
+				Debug.LogWarning("[MenuNetwork] StartHost nao iniciou. Sala NAO anunciada.");
+				return;
+			}
+
 			StartAdvertising(theme, playerName);
 			ResolveDiscovery()?.StartBrowsing();
 
@@ -81,20 +100,31 @@ namespace Network
 
 		public void StopRoom()
 		{
-			if (NetworkManager.singleton == null) return;
+			var manager = NetworkManager.singleton;
+			if (manager == null) return;
 
 			if (NetworkServer.active)
 			{
-				NetworkManager.singleton.StopHost();
+				manager.StopHost();
 			}
 			else if (NetworkClient.active)
 			{
-				NetworkManager.singleton.StopClient();
+				manager.StopClient();
 			}
 
-			// Mirror keeps state across StopHost/StopClient; destroying the manager is what made
-			// a second host session start clean.
-			UnityEngine.Object.Destroy(NetworkManager.singleton.gameObject);
+			// Para de anunciar/procurar salas: sem isso o menu continuaria publicando uma sala
+			// que não existe mais depois de sair.
+			var discovery = ResolveDiscovery();
+			if (discovery != null)
+			{
+				discovery.StopAdvertising();
+				discovery.StopBrowsing();
+			}
+
+			_advertisement = null;
+
+			// O NetworkManager NÃO é destruído: ele é um objeto da MenuScene e é reutilizado no
+			// próximo "Criar sala". Destruí-lo deixava o menu sem rede até recarregar a cena.
 		}
 
 		public void StartBrowsing()
