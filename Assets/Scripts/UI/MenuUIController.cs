@@ -1,5 +1,6 @@
 using System;
 using Core.Discovery;
+using Core.Session;
 using TMPro;
 using UnityEngine;
 
@@ -89,6 +90,15 @@ namespace UI
 			}
 
 			UpdateDiscoveryStatus();
+			ShowPendingAbortNotice();
+		}
+
+		private void ShowPendingAbortNotice()
+		{
+			string reason = MatchAbortNotice.Consume();
+			if (string.IsNullOrWhiteSpace(reason) || _discoveryStatusText == null) return;
+
+			_discoveryStatusText.text = reason;
 		}
 
 		private void OnDestroy()

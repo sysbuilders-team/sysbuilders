@@ -164,6 +164,43 @@ namespace Tests.EditMode
             Assert.IsFalse(_pendingAssociationsText.gameObject.activeSelf);
         }
 
+        private class FakeMatchAbortActions : IMatchAbortActions
+        {
+            public int Calls { get; private set; }
+            public string Reason { get; private set; }
+
+            public void RequestAbortMatch(string reason)
+            {
+                Calls++;
+                Reason = reason;
+            }
+        }
+
+        [Test]
+        public void QuitButton_RequestsAbortWithoutMarkingPlayerReady()
+        {
+            var quitBtnGo = new GameObject("QuitBtn");
+            quitBtnGo.transform.SetParent(_modalRoot.transform);
+            var quitBtn = quitBtnGo.AddComponent<Button>();
+
+            var quitTextGo = new GameObject("QuitText");
+            quitTextGo.transform.SetParent(quitBtnGo.transform);
+            var quitText = quitTextGo.AddComponent<TextMeshProUGUI>();
+
+            SetPrivateField(_controller, "_quitButton", quitBtn);
+            SetPrivateField(_controller, "_quitButtonText", quitText);
+
+            var abort = new FakeMatchAbortActions();
+            _controller.Initialize(_summaryContext, _turnManager, _turnManager, PlayerSlot.PlayerOne, abort);
+
+            quitBtn.onClick.Invoke();
+
+            Assert.AreEqual(1, abort.Calls, "Quit button must request the abort once");
+            StringAssert.Contains("adversário saiu", abort.Reason);
+            Assert.IsFalse(_turnManager.IsPlayerReady(PlayerSlot.PlayerOne),
+                "Quitting must not mark the local player ready for the next turn");
+        }
+
         private static void SetPrivateField(object target, string fieldName, object value)
         {
             var field = target.GetType().GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);

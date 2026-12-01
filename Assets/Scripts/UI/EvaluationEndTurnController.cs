@@ -33,9 +33,16 @@ namespace UI
         [SerializeField] private Button _advanceButton;
         [SerializeField] private TMP_Text _advanceButtonText;
 
+        [Header("Abortar Partida")]
+        [SerializeField] private Button _quitButton;
+        [SerializeField] private TMP_Text _quitButtonText;
+
+        private const string AbortReason = "O adversário saiu do jogo, partida sendo abortada";
+
         private ITurnSummaryContext _summaryContext;
         private ITurnPlayerActions _turnPlayerActions;
         private ITurnContext _turnContext;
+        private IMatchAbortActions _matchAbortActions;
         private PlayerSlot _localSlot;
         private TurnPhase _previousPhase = TurnPhase.Show;
 
@@ -55,7 +62,8 @@ namespace UI
             ITurnSummaryContext summaryContext,
             ITurnPlayerActions turnPlayerActions,
             ITurnContext turnContext,
-            PlayerSlot localSlot)
+            PlayerSlot localSlot,
+            IMatchAbortActions matchAbortActions = null)
         {
             UnsubscribeFromEvents();
             SetupButtons();
@@ -63,6 +71,7 @@ namespace UI
             _summaryContext = summaryContext ?? throw new ArgumentNullException(nameof(summaryContext));
             _turnPlayerActions = turnPlayerActions ?? throw new ArgumentNullException(nameof(turnPlayerActions));
             _turnContext = turnContext ?? throw new ArgumentNullException(nameof(turnContext));
+            _matchAbortActions = matchAbortActions ?? ResolveAbortActions();
             _localSlot = localSlot;
 
             _turnContext.OnPhaseChange += HandlePhaseChange;
@@ -79,6 +88,21 @@ namespace UI
             {
                 _advanceButton.onClick.RemoveListener(HandleAdvanceButtonClicked);
             }
+
+            if (_quitButton != null)
+            {
+                _quitButton.onClick.RemoveListener(HandleQuitButtonClicked);
+            }
+        }
+
+        private IMatchAbortActions ResolveAbortActions()
+        {
+            foreach (var behaviour in FindObjectsByType<MonoBehaviour>(
+                         FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (behaviour is IMatchAbortActions found) return found;
+            }
+            return null;
         }
 
         private void UnsubscribeFromEvents()
@@ -99,6 +123,17 @@ namespace UI
                 if (_advanceButtonText == null)
                 {
                     _advanceButtonText = _advanceButton.GetComponentInChildren<TMP_Text>();
+                }
+            }
+
+            if (_quitButton != null)
+            {
+                _quitButton.onClick.RemoveListener(HandleQuitButtonClicked);
+                _quitButton.onClick.AddListener(HandleQuitButtonClicked);
+
+                if (_quitButtonText == null)
+                {
+                    _quitButtonText = _quitButton.GetComponentInChildren<TMP_Text>();
                 }
             }
         }
@@ -129,6 +164,11 @@ namespace UI
             if (_advanceButtonText != null)
             {
                 _advanceButtonText.text = "Avançar para o Próximo Turno";
+            }
+
+            if (_quitButton != null)
+            {
+                _quitButton.interactable = true;
             }
 
             if (_modalRoot != null)
@@ -162,6 +202,21 @@ namespace UI
                     _advanceButtonText.text = "Aguardando adversário...";
                 }
             }
+        }
+
+        private void HandleQuitButtonClicked()
+        {
+            if (_matchAbortActions == null) return;
+
+            if (_advanceButton != null) _advanceButton.interactable = false;
+            if (_quitButton != null) _quitButton.interactable = false;
+
+            if (_quitButtonText != null)
+            {
+                _quitButtonText.text = "Abortando partida...";
+            }
+
+            _matchAbortActions.RequestAbortMatch(AbortReason);
         }
 
         private void UpdateDisplays()

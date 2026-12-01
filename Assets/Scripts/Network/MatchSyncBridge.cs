@@ -5,10 +5,11 @@ using UnityEngine;
 using Core.Evaluation;
 using Core.Session;
 using Managers;
+using UI;
 
 namespace Network
 {
-	public class MatchSyncBridge : NetworkBehaviour
+	public class MatchSyncBridge : NetworkBehaviour, IMatchAbortActions
 	{
 		private const int RequiredPlayers = 2;
 
@@ -119,11 +120,64 @@ namespace Network
 			if (!_abort.TryBeginAbort()) return;
 
 			Debug.LogError($"[MatchSyncBridge] Partida abortada: {reason}");
+			MatchAbortNotice.Set(reason);
 
 			if (gameManager != null)
 			{
 				gameManager.ReturnToMainMenu();
 			}
+		}
+
+		/// <summary>
+		/// Chamado pelo botão "Sair da partida" do resumo de turno. O pedido vai ao
+		/// servidor, que avisa ambos os clientes através do Rpc abaixo — o mesmo
+		/// AbortLocalMatch usado em falhas de início e desconexão.
+		/// </summary>
+		public void RequestAbortMatch(string reason)
+		{
+			if (gameManager == null || gameManager.Session == null) return;
+
+			string safeReason = MatchAbortCoordinator.SanitizeReason(reason);
+			CmdRequestMatchAbort(safeReason, (int)gameManager.Session.LocalSlot);
+		}
+
+		[Command(requiresAuthority = false)]
+		private void CmdRequestMatchAbort(string reason, int requesterSlot, NetworkConnectionToClient sender = null)
+		{
+			if (!IsKnownMatchParticipant(sender))
+			{
+				Debug.LogWarning("[MatchSyncBridge] CmdRequestMatchAbort rejeitado: conexão não autorizada.");
+				return;
+			}
+
+			if (!IsSenderAuthorizedForSlot(sender, (PlayerSlot)requesterSlot))
+			{
+				Debug.LogWarning("[MatchSyncBridge] CmdRequestMatchAbort rejeitado: slot não corresponde ao solicitante.");
+				return;
+			}
+
+			if (gameManager == null || gameManager.Session == null)
+			{
+				Debug.LogWarning("[MatchSyncBridge] CmdRequestMatchAbort rejeitado: sessão não inicializada.");
+				return;
+			}
+
+			string safeReason = MatchAbortCoordinator.SanitizeReason(reason);
+			Debug.Log($"[MatchSyncBridge] Aborto solicitado pelo slot {requesterSlot}: {safeReason}");
+			RpcMatchAborted(safeReason, requesterSlot);
+		}
+
+		[ClientRpc]
+		private void RpcMatchAborted(string reason, int requesterSlot)
+		{
+			string message = reason;
+			if (gameManager != null && gameManager.Session != null &&
+				(int)gameManager.Session.LocalSlot == requesterSlot)
+			{
+				message = "Você saiu da partida.";
+			}
+
+			AbortLocalMatch(message);
 		}
 
 		private void HandleServerDisconnect(NetworkConnectionToClient conn)
