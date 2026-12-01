@@ -44,6 +44,8 @@ namespace UI
             {
                 _modalRoot = gameObject;
             }
+
+            HideModal();
         }
 
         public void Initialize(

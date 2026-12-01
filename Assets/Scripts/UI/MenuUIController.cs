@@ -161,6 +161,18 @@ namespace UI
 				PlayerPrefs.GetString("PlayerName", "Jogador"));
 		}
 
+		public void SairDoJogo()
+		{
+			Network.StopRoom();
+			Network.StopBrowsing();
+
+			#if UNITY_EDITOR 
+				UnityEditor.EditorApplication.isPlaying = false;
+			#else
+				Application.Quit();
+			#endif	
+		}
+
 		public void SairDaSala()
 		{
 			Network?.StopRoom();

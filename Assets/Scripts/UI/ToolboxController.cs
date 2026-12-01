@@ -86,6 +86,11 @@ namespace UI
         {
             UnsubscribeFromEvents();
 
+            if (_classNameInputField != null)
+            {
+                _classNameInputField.onSubmit.RemoveListener(HandleClassNameSubmitted);
+            }
+
             if (_createClassButton != null)
             {
                 _createClassButton.onClick.RemoveListener(HandleCreateClassClicked);
@@ -120,6 +125,12 @@ namespace UI
 
         private void SetupButtons()
         {
+            if (_classNameInputField != null)
+            {
+                _classNameInputField.onSubmit.RemoveListener(HandleClassNameSubmitted);
+                _classNameInputField.onSubmit.AddListener(HandleClassNameSubmitted);
+            }
+
             if (_createClassButton != null)
             {
                 _createClassButton.onClick.RemoveListener(HandleCreateClassClicked);
@@ -168,6 +179,11 @@ namespace UI
         {
             _isAssociationModeActive = active;
             UpdateAssociationButtonDisplay();
+        }
+
+        private void HandleClassNameSubmitted(string _)
+        {
+            HandleCreateClassClicked();
         }
 
         private void HandleCreateClassClicked()

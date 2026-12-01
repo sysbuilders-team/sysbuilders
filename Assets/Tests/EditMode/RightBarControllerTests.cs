@@ -169,6 +169,23 @@ namespace Tests.EditMode
             StringAssert.Contains("Aguardando adversário...", _endTurnButtonText.text);
         }
 
+        [Test]
+        public void ReadySetByTimer_SyncsEndTurnAndRefactorButtons()
+        {
+            _turnManager.ForceAdvancePhase();
+            _controller.Initialize(_scoreContext, _refactorContext, _turnManager, PlayerSlot.PlayerOne, _turnManager);
+
+            Assert.IsTrue(_refactorButton.interactable);
+            StringAssert.Contains("Finalizar", _endTurnButtonText.text);
+
+            // O timer marca o ready sem passar pelo botão da UI.
+            _turnManager.SetPlayerReady(PlayerSlot.PlayerOne);
+
+            StringAssert.Contains("Aguardando adversário", _endTurnButtonText.text);
+            Assert.IsFalse(_refactorButton.interactable,
+                "Refactor button must be disabled when the local player is ready via timeout");
+        }
+
         private static void SetPrivateField(object target, string fieldName, object value)
         {
             var field = target.GetType().GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);

@@ -294,6 +294,19 @@ namespace Tests.EditMode
             Assert.AreEqual(0, node.Methods.Count);
         }
 
+        [Test]
+        public void CenterDiagram_RestoresTheInitialCanvasPosition()
+        {
+            _controller.Initialize(_diagram, _actions);
+            Vector2 initial = _content.anchoredPosition;
+
+            _content.anchoredPosition = new Vector2(500f, -300f);
+            _controller.CenterDiagram();
+
+            Assert.AreEqual(initial, _content.anchoredPosition,
+                "CenterDiagram must restore the position captured at Initialize");
+        }
+
         private static void SetPrivateField(object target, string fieldName, object value)
         {
             var field = target.GetType().GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);

@@ -158,7 +158,7 @@ namespace UI
             if (_btnQuitReturn != null)
             {
                 _btnQuitReturn.onClick.RemoveAllListeners();
-                _btnQuitReturn.onClick.AddListener(() => ShowSection("jogar"));
+                _btnQuitReturn.onClick.AddListener(() => _menuUIController.SairDoJogo());
             }
 
             if (_btnBackLobby != null)

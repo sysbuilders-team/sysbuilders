@@ -294,6 +294,23 @@ namespace Tests.EditMode
             Assert.IsFalse(_controller.HasPendingMethods);
         }
 
+        [Test]
+        public void ClassNameInput_OnSubmit_CreatesClassAndClearsField()
+        {
+            var inputGo = new GameObject("ClassNameInput");
+            inputGo.transform.SetParent(_go.transform);
+            var input = inputGo.AddComponent<TMP_InputField>();
+            SetPrivateField(_controller, "_classNameInputField", input);
+
+            _controller.Initialize(_requirementContext, _diagramActions, _turnManager);
+            input.text = "MinhaClasse";
+
+            input.onSubmit.Invoke(input.text);
+
+            Assert.AreEqual(1, _diagramActions.ClassesCreatedThisTurn,
+                "Pressing Enter in the name field must create a class");
+        }
+
         private static void SetPrivateField(object target, string fieldName, object value)
         {
             var field = target.GetType().GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);

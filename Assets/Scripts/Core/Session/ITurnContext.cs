@@ -11,6 +11,10 @@ namespace Core.Session
         int ReadyPlayersCount { get;}
         int RequiredPlayers { get; }
 
+        /// <summary>Permite que a UI sincronize o estado do jogador local quando
+        /// o ready é marcado fora do botão (ex.: timeout do timer).</summary>
+        bool IsPlayerReady(PlayerSlot slot);
+
         event Action<TurnPhase> OnPhaseChange;
         event Action<int, int> OnReadyPlayersChanged;
     }

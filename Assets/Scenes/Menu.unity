@@ -9569,10 +9569,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 380312492}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 582.6161, y: -62}
+  m_SizeDelta: {x: 1165.2322, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &850447832
 MonoBehaviour:
@@ -9610,7 +9610,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Nesta pr\xE9via o bot\xE3o s\xF3 volta ao menu. No jogo ele chama Application.Quit()."
+  m_text: "Voc\xEA tem certeza que deseja sair?"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9bbd2c9a531fe3740b158db656a2a231, type: 2}
   m_sharedMaterial: {fileID: -3356055425520644421, guid: 9bbd2c9a531fe3740b158db656a2a231, type: 2}
@@ -9619,7 +9619,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4287208099
   m_fontColor: {r: 0.6392157, g: 0.6039216, b: 0.5372549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -9632,7 +9632,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -14384,10 +14384,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 380312492}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 582.6161, y: -11}
+  m_SizeDelta: {x: 1165.2322, y: 22}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1363738776
 MonoBehaviour:
@@ -14434,7 +14434,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4287208099
   m_fontColor: {r: 0.6392157, g: 0.6039216, b: 0.5372549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -14447,7 +14447,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -14909,7 +14909,7 @@ GameObject:
   - component: {fileID: 1430568057}
   - component: {fileID: 1430568055}
   m_Layer: 0
-  m_Name: Btn_ReturnMenu
+  m_Name: Btn_SairDoJogo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14958,7 +14958,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1430568056}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: 
+        m_MethodName: 
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1430568056
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15048,10 +15060,10 @@ RectTransform:
   - {fileID: 1544345737}
   m_Father: {fileID: 1858957132}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 85, y: -23}
+  m_SizeDelta: {x: 170, y: 46}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1432782196
 GameObject:
@@ -16319,7 +16331,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Voltar ao menu
+  m_text: Sair do Jogo
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5de6597dd74af564f8fbfa3d14c3e5f9, type: 2}
   m_sharedMaterial: {fileID: 3581557035479023941, guid: 5de6597dd74af564f8fbfa3d14c3e5f9, type: 2}
@@ -16328,7 +16340,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4292404716
   m_fontColor: {r: 0.9254902, g: 0.8980392, b: 0.84705883, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -16341,7 +16353,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -18383,10 +18395,10 @@ RectTransform:
   - {fileID: 1430568060}
   m_Father: {fileID: 380312492}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 582.6161, y: -125}
+  m_SizeDelta: {x: 1165.2322, y: 46}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1858957133
 MonoBehaviour:

@@ -186,7 +186,15 @@ namespace UI
 
         private void HandleReadyPlayersChanged(int readyCount, int requiredPlayers)
         {
+            // O ready pode vir do timer (sem passar por HandleEndTurnClicked).
+            // Sincroniza a flag local e reaplica os dois estados visuais.
+            if (_turnContext != null)
+            {
+                _hasEndedTurn = _turnContext.IsPlayerReady(_localSlot);
+            }
+
             UpdateEndTurnButtonState(_turnContext != null ? _turnContext.CurrentPhase : TurnPhase.Build);
+            UpdateRefactorDisplay(_refactorContext != null ? _refactorContext.RefactorPoints : 0);
         }
 
         private void HandleDiagramChanged()

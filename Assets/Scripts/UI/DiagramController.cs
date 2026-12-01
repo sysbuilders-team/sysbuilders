@@ -7,6 +7,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace UI
 {
@@ -21,6 +22,10 @@ namespace UI
         [SerializeField] private TMP_Text _feedbackText;
         [SerializeField] private GameObject _feedbackContainer;
         private Coroutine _feedbackCoroutine;
+
+        [Header("Navegação do Diagrama")]
+        [SerializeField] private Button _centerDiagramButton;
+        private Vector2 _initialContentPosition;
 
         private IReadOnlyClassDiagram _diagram;
         private IDiagramActions _diagramActions;
@@ -68,9 +73,11 @@ namespace UI
                     _diagramContent.anchoredPosition = new Vector2(centerX, centerY);
                 }
 
+                _initialContentPosition = _diagramContent.anchoredPosition;
                 _nextSpawnPosition = new Vector2(1920f, -1080f);
             }
 
+            SetupCenterButton();
             SetupBackgroundClick();
 
             _diagramActions.OnDiagramChanged += HandleDiagramChanged;
@@ -88,6 +95,27 @@ namespace UI
         {
             UnsubscribeFromEvents();
             ClearDiagramUI();
+
+            if (_centerDiagramButton != null)
+            {
+                _centerDiagramButton.onClick.RemoveListener(CenterDiagram);
+            }
+        }
+
+        private void SetupCenterButton()
+        {
+            if (_centerDiagramButton == null) return;
+            _centerDiagramButton.onClick.RemoveListener(CenterDiagram);
+            _centerDiagramButton.onClick.AddListener(CenterDiagram);
+        }
+
+        /// <summary>Volta o canvas do diagrama à posição usada quando a partida começou.</summary>
+        public void CenterDiagram()
+        {
+            if (_diagramContent != null)
+            {
+                _diagramContent.anchoredPosition = _initialContentPosition;
+            }
         }
 
         private void Update()
